@@ -1,14 +1,16 @@
 #!/bin/bash
 
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+cmake -DCMAKE_BUILD_TYPE=Debug -DCMAKE_MAKE_PROGRAM=ninja -G Ninja -S $DIR -B "$DIR/cmake-build-debug"
+
 assert() {
   expected="$1"
   input="$2"
 
-  /Users/jp31281/ccc/cmake-build-debug/ccc "$input" > tmp.s
+  "$DIR/cmake-build-debug/ccc" "$input" > tmp.s
   scp ./tmp.s "$user@$host":~/ > /dev/null
-  ssh "$user@$host" 'nasm -f elf64 -o a.o tmp.s'
-  ssh "$user@$host" 'gcc -o a.out a.o -lm'
-  ssh "$user@$host" './a.out'
+  ssh "$user@$host" 'nasm -f elf64 -o a.o tmp.s && gcc -o a.out a.o -lm && ./a.out'
   actual="$?"
 
   if [ "$actual" = "$expected" ]; then
@@ -18,6 +20,10 @@ assert() {
     exit 1
   fi
 }
+
+assert 10 '-10+20'
+assert 10 '- -10'
+assert 10 '- - +10'
 
 assert 0 0
 assert 42 42
