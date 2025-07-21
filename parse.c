@@ -25,15 +25,28 @@ Node *new_num(int val) {
 Node *expr();
 Node *mul();
 Node *primary();
+Node *add();
 
-// expr    = mul ("+" mul | "-" mul)*
+// expr    = relational ("==" relational | "!=" relational)*
 Node *expr() {
+    Node *node = add();
+
+    if (consume("==")) {
+        node = new_binary(ND_EQ, node, add());
+    } else if (consume("!=")) {
+        node = new_binary(ND_NEQ, node, add());
+    }
+    return node;
+}
+
+// add = mul ("+" mul | "-" mul)*
+Node *add() {
     Node *node = mul();
 
     for (;;) {
-        if (consume('+')) {
+        if (consume("+")) {
             node = new_binary(ND_ADD, node, mul());
-        } else if (consume('-')) {
+        } else if (consume("-")) {
             node = new_binary(ND_SUB, node, mul());
         } else{
             return node;
@@ -46,9 +59,9 @@ Node *mul() {
     Node *node = unary();
 
     for (;;) {
-        if (consume('*')) {
+        if (consume("*")) {
             node = new_binary(ND_MUL, node, unary());
-        } else if (consume('/')) {
+        } else if (consume("/")) {
             node = new_binary(ND_DIV, node, unary());
         } else {
             return node;
@@ -59,10 +72,10 @@ Node *mul() {
 // unary = ("+" | "-")? unary
 //       | primary
 Node *unary() {
-    if (consume('-')) {
+    if (consume("-")) {
         return new_binary(ND_SUB, new_num(0), unary());
     }
-    if (consume('+')) {
+    if (consume("+")) {
         return unary();
     }
     return primary();
@@ -70,7 +83,7 @@ Node *unary() {
 
 // primary = num | "(" expr ")"
 Node *primary() {
-    if (consume('(')) {
+    if (consume("(")) {
         Node *node = expr();
         expect(')');
         return node;

@@ -1,7 +1,7 @@
 #pragma once
 #include "common.h"
 
-bool consume(char op);
+bool consume(char* op);
 
 void expect(char op);
 

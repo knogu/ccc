@@ -21,8 +21,15 @@ void error_at(char *loc, char *fmt, ...) {
     exit(1);
 }
 
-bool consume(char op) {
-    if (token->kind != TK_RESERVED || token->str[0] != op) return false;
+bool consume(char* op) {
+    if (token->kind != TK_RESERVED) return false;
+    int i = 0;
+    while (token->str[i] != '\0') {
+        if (token->str[i] != op[i]) {
+            return false;
+        }
+        i += 1;
+    }
 
     token = token -> next;
     return true;
@@ -49,12 +56,60 @@ bool at_eof() {
     return token->kind == TK_EOF;
 }
 
-Token *new_token(TokenKind kind, Token* cur, char *str) {
+Token *new_token(TokenKind kind, Token* cur, char *str, int token_len) {
     Token *tok = calloc(1, sizeof(Token));
     tok->kind = kind;
-    tok->str = str;
+    char *token_str = malloc(token_len + 1);
+    for (int i = 0; i < token_len; i++) {
+        token_str[i] = str[i];
+    }
+    token_str[token_len] = '\0';
+    tok->str = token_str;
     cur->next = tok;
     return tok;
+}
+
+int start_with(char* a, char* b) {
+    int i = 0;
+    while (b[i] != '\0') {
+        if (a[i] != b[i]) {
+            return -1;
+        }
+        i++;
+    }
+    return i;
+}
+
+int is_reserved(char *input) {
+    char *reserved_words[] = {
+            "+", "-", "*", "/", "(", ")",
+            "==", "!="
+    };
+    int count = sizeof(reserved_words) / sizeof(reserved_words[0]);
+    for (int i = 0; i < count; i++) {
+        int len = start_with(input, reserved_words[i]);
+        if (0 < len) {
+            return len;
+        }
+    }
+    return -1;
+}
+
+bool is_digit(char c) {
+    return '0' <= c && c <= '9';
+}
+
+int is_number(char *input) {
+    if (!is_digit(*input)) {
+        return false;
+    }
+    int i = 0;
+    while (true) {
+        if (!is_digit(input[i])) {
+            return i;
+        }
+        i += 1;
+    }
 }
 
 Token *tokenize() {
@@ -69,20 +124,24 @@ Token *tokenize() {
             continue;
         }
 
-        if (strchr("+-*/()", *p)) {
-            cur = new_token(TK_RESERVED, cur, p++);
+        int len = is_reserved(p);
+        if (0 < len) {
+            cur = new_token(TK_RESERVED, cur, p, len);
+            p += len;
             continue;
         }
 
-        if (isdigit(*p)) {
-            cur = new_token(TK_NUM, cur, p);
+        len = is_number(p);
+        if (0 < len) {
+            cur = new_token(TK_NUM, cur, p, len);
             cur->val = strtol(p, &p, 10);
+            // p += len is done by `strtol`
             continue;
         }
 
         error_at(p, "invalid token");
     }
 
-    new_token(TK_EOF, cur, p);
+    new_token(TK_EOF, cur, p, 0);
     return head.next;
 }
