@@ -33,6 +33,8 @@ typedef enum {
     ND_NUM,
     ND_EQ,
     ND_NEQ,
+    ND_LT,
+    ND_LTE,
 } NodeKind;
 
 typedef struct Node Node;

@@ -35,6 +35,17 @@ void gen(Node *node) {
             printf("  cmp rax, rdi\n");
             printf("  setne al\n");
             printf("  movzx rax, al\n");
+            break;
+        case ND_LT:
+            printf("  cmp rax, rdi\n");
+            printf("  setl al\n");
+            printf("  movzx rax, al\n");
+            break;
+        case ND_LTE:
+            printf("  cmp rax, rdi\n");
+            printf("  setle al\n");
+            printf("  movzx rax, al\n");
+            break;
     }
 
     printf("  push rax\n");

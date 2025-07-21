@@ -26,17 +26,33 @@ Node *expr();
 Node *mul();
 Node *primary();
 Node *add();
+Node *relational();
 
-// expr    = relational ("==" relational | "!=" relational)*
+// expr (= equality) = relational ("==" relational | "!=" relational)*
 Node *expr() {
-    Node *node = add();
+    Node *node = relational();
 
     if (consume("==")) {
-        node = new_binary(ND_EQ, node, add());
+        node = new_binary(ND_EQ, node, relational());
     } else if (consume("!=")) {
-        node = new_binary(ND_NEQ, node, add());
+        node = new_binary(ND_NEQ, node, relational());
     }
     return node;
+}
+
+// relational = add ("<" add | "<=" add | ">" add | ">=" add)*
+Node *relational() {
+    Node *node = add();
+
+    for (;;) {
+        if (consume("<")) {
+            node = new_binary(ND_LT, node, add());
+        } else if (consume("<=")) {
+            node = new_binary(ND_LTE, node, add());
+        } else {
+            return node;
+        }
+    }
 }
 
 // add = mul ("+" mul | "-" mul)*
