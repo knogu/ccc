@@ -32,12 +32,15 @@ Node *relational();
 Node *expr() {
     Node *node = relational();
 
-    if (consume("==")) {
-        node = new_binary(ND_EQ, node, relational());
-    } else if (consume("!=")) {
-        node = new_binary(ND_NEQ, node, relational());
+    for (;;) {
+        if (consume("==")) {
+            node = new_binary(ND_EQ, node, relational());
+        } else if (consume("!=")) {
+            node = new_binary(ND_NEQ, node, relational());
+        } else {
+            return node;
+        }
     }
-    return node;
 }
 
 // relational = add ("<" add | "<=" add | ">" add | ">=" add)*

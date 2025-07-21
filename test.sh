@@ -2,7 +2,8 @@
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-cmake -DCMAKE_BUILD_TYPE=Debug -DCMAKE_MAKE_PROGRAM=ninja -G Ninja -S $DIR -B "$DIR/cmake-build-debug"
+export build
+$build
 
 assert() {
   expected="$1"
