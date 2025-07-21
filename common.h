@@ -43,6 +43,7 @@ struct Node {
     NodeKind kind;
     Node *lhs;
     Node *rhs;
+    Node *next;
     int val;
 };
 

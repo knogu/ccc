@@ -9,14 +9,18 @@ int main(int argc, char **argv) {
 
     user_input = argv[1];
     token = tokenize();
-    Node *node = expr();
+    Node *node = program();
 
     printf("global main\n");
     printf("main:\n");
 
-    gen(node);
+    while (node) {
+        gen(node);
+        printf("  pop rax\n");
+        node = node->next;
+    }
 
-    printf("  pop rax\n");
+//    printf("  pop rax\n");
     printf("  ret\n");
     return 0;
 }

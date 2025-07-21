@@ -27,6 +27,26 @@ Node *mul();
 Node *primary();
 Node *add();
 Node *relational();
+Node *stmt();
+Node *unary();
+
+Node *program() {
+    Node *first = stmt();
+    Node *node = first;
+
+    while (!at_eof()) {
+        node->next = stmt();
+        node = node->next;
+    }
+    return first;
+}
+
+Node *stmt() {
+    Node *node = expr();
+    consume(";");
+
+    return node;
+}
 
 // expr (= equality) = relational ("==" relational | "!=" relational)*
 Node *expr() {
