@@ -49,6 +49,10 @@ Node *relational() {
             node = new_binary(ND_LT, node, add());
         } else if (consume("<=")) {
             node = new_binary(ND_LTE, node, add());
+        } else if (consume(">")) {
+            node = new_binary(ND_LT, add(), node);
+        } else if (consume(">=")) {
+            node = new_binary(ND_LTE, add(), node);
         } else {
             return node;
         }
