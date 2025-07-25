@@ -8,6 +8,14 @@ void gen(Node *node) {
 
     if (node->kind == ND_RETURN) {
         gen(node->ret);
+        printf("  pop rax\n");
+        printf("  ret\n");
+        return;
+    }
+
+    if (node->kind == ND_EXPR_STMT) {
+        gen(node->expr);
+        printf("  add rsp, 8\n");
         return;
     }
 

@@ -15,6 +15,12 @@ Node *new_return(Node *ret) {
     return node;
 }
 
+Node *new_expr_stmt(Node *expr) {
+    Node* node = new_node(ND_EXPR_STMT);
+    node->expr = expr;
+    return node;
+}
+
 Node *new_binary(NodeKind kind, Node *lhs, Node *rhs) {
     Node *node = new_node(kind);
     node->lhs = lhs;
@@ -56,6 +62,8 @@ Node *stmt() {
 
     if (is_return) {
         node = new_return(node);
+    } else {
+        node = new_expr_stmt(node);
     }
 
     return node;

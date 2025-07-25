@@ -36,6 +36,7 @@ typedef enum {
     ND_LT,
     ND_LTE,
     ND_RETURN,
+    ND_EXPR_STMT,
 } NodeKind;
 
 typedef struct Node Node;
@@ -46,6 +47,7 @@ struct Node {
     Node *rhs;
     Node *next;
     Node *ret;
+    Node *expr;
     int val;
 };
 
