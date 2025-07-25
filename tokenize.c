@@ -82,6 +82,7 @@ int start_with(char* a, char* b) {
 
 int is_reserved(char *input) {
     char *reserved_words[] = {
+            "return",
             "==", "!=", "<=", ">=",
             ">", "<", "+", "-", "*", "/", "(", ")", ";"
     };

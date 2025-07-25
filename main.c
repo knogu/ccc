@@ -17,10 +17,12 @@ int main(int argc, char **argv) {
     while (node) {
         gen(node);
         printf("  pop rax\n");
+        if (node->kind == ND_RETURN) {
+            break;
+        }
         node = node->next;
     }
 
-//    printf("  pop rax\n");
     printf("  ret\n");
     return 0;
 }

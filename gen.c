@@ -6,6 +6,11 @@ void gen(Node *node) {
         return;
     }
 
+    if (node->kind == ND_RETURN) {
+        gen(node->ret);
+        return;
+    }
+
     gen(node->lhs);
     gen(node->rhs);
 

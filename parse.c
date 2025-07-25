@@ -9,6 +9,12 @@ Node *new_node(NodeKind kind) {
     return node;
 }
 
+Node *new_return(Node *ret) {
+    Node* node = new_node(ND_RETURN);
+    node->ret = ret;
+    return node;
+}
+
 Node *new_binary(NodeKind kind, Node *lhs, Node *rhs) {
     Node *node = new_node(kind);
     node->lhs = lhs;
@@ -41,9 +47,16 @@ Node *program() {
     return first;
 }
 
+// stmt = "return" expr ";"
+//      | expr ";"
 Node *stmt() {
+    bool is_return = consume("return");
     Node *node = expr();
     consume(";");
+
+    if (is_return) {
+        node = new_return(node);
+    }
 
     return node;
 }
