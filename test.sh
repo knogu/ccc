@@ -1,19 +1,10 @@
 #!/bin/bash
-
-set -ue
-
-DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-
-export build
-$build
-
 assert() {
   expected="$1"
   input="$2"
 
-  "$DIR/cmake-build-debug/ccc" "$input" > tmp.s
-  scp ./tmp.s "$user@$host":~/ > /dev/null
-  ssh "$user@$host" 'nasm -f elf64 -o a.o tmp.s && gcc -o a.out a.o -lm && ./a.out'
+  ./build/ccc "$input" > tmp.s
+  nasm -f elf64 -o a.o tmp.s && gcc -o a.out a.o -lm && ./a.out
   actual="$?"
 
   if [ "$actual" = "$expected" ]; then
