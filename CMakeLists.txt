@@ -9,4 +9,6 @@ add_executable(ccc main.c
         tokenize.c
         tokenize.h
         parse.h
-        gen.h)
+        gen.h
+        hashtable.c
+        hashtable.h)

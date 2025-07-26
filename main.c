@@ -9,6 +9,13 @@ int main(int argc, char **argv) {
 
     user_input = argv[1];
     token = tokenize();
+
+    Table *m = calloc(1, sizeof(Table));
+    m->count = 0;
+    m->capacity = 0;
+    m->entries = NULL;
+
+    varMap = m;
     Node *node = program();
 
     printf("global main\n");

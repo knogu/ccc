@@ -1,4 +1,12 @@
 #include "common.h"
+#include "hashtable.h"
+
+void gen_addr(Node *node) {
+    Var var;
+    tableGet(varMap, node->lhs->var_name, &var);
+    printf("  lea rax, [rbp=%d]", var.offset);
+    printf("  push");
+}
 
 void gen(Node *node) {
     if (node->kind == ND_NUM) {
@@ -16,6 +24,21 @@ void gen(Node *node) {
     if (node->kind == ND_EXPR_STMT) {
         gen(node->expr);
         printf("  add rsp, 8\n");
+        return;
+    }
+
+    if (node->kind == ND_VAR) {
+        gen_addr(node);
+        printf("  mov qword [rax], rax\n");
+        return;
+    }
+
+    if (node->kind == ND_ASSIGN) {
+        gen_addr(node->lhs);
+        printf("  pop rdi\n");
+        gen(node->rhs);
+        printf("  pop rax\n");
+        printf("  mov qword [rdi], rax\n");
         return;
     }
 

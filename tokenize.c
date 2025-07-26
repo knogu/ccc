@@ -35,6 +35,15 @@ bool consume(char* op) {
     return true;
 }
 
+//int consume_number() {
+//    if (token->kind != TK_NUM) {
+//        return false;
+//    }
+//    int val = token->val;
+//    token = token->next;
+//    return val;
+//}
+
 void expect(char op) {
     if (token->kind != TK_RESERVED || token->str[0] != op) {
         error_at(token->str, "expected '%c'", op);
@@ -113,6 +122,23 @@ int is_number(char *input) {
     }
 }
 
+bool is_alpha(char c) {
+    return 'a' <= c && c <= 'z';
+}
+
+int is_ident(char *input) {
+    if (!is_alpha(*input)) {
+        return false;
+    }
+    int i = 0;
+    while (true) {
+        if (!is_alpha(input[i]) && !is_digit(input[i])) {
+            return i;
+        }
+        i += 1;
+    }
+}
+
 Token *tokenize() {
     char *p = user_input;
     Token head;
@@ -137,6 +163,13 @@ Token *tokenize() {
             cur = new_token(TK_NUM, cur, p, len);
             cur->val = strtol(p, &p, 10);
             // p += len is done by `strtol`
+            continue;
+        }
+
+        len = is_ident(p);
+        if (0 < len) {
+            cur = new_token(TK_IDENT, cur, p, len);
+            p += len;
             continue;
         }
 

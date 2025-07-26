@@ -9,6 +9,7 @@
 typedef enum {
     TK_RESERVED,
     TK_NUM,
+    TK_IDENT,
     TK_EOF,
 } TokenKind;
 
@@ -20,9 +21,28 @@ struct Token {
     char *str;
 };
 
+typedef struct Var {
+    char *name;
+    int offset;
+    // todo: add Type info
+} Var;
+
+typedef struct {
+    char* key;
+    Var var;
+} Entry;
+
+typedef struct {
+    int count;
+    int capacity;
+    Entry* entries;
+} Table;
+
 char *user_input;
 
 Token *token;
+
+Table *varMap;
 
 // node
 typedef enum {
@@ -37,6 +57,9 @@ typedef enum {
     ND_LTE,
     ND_RETURN,
     ND_EXPR_STMT,
+    ND_VAR,
+    ND_ASSIGN,
+//    ND_ADDR,
 } NodeKind;
 
 typedef struct Node Node;
@@ -48,6 +71,7 @@ struct Node {
     Node *next;
     Node *ret;
     Node *expr;
+    char *var_name;
     int val;
 };
 

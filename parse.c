@@ -2,6 +2,7 @@
 
 #include "tokenize.h"
 #include "parse.h"
+#include "hashtable.h"
 
 Node *new_node(NodeKind kind) {
     Node *node = calloc(1, sizeof(Node));
@@ -34,6 +35,17 @@ Node *new_num(int val) {
     return node;
 }
 
+Node *new_variable(char* name) {
+    Var *var = calloc(1, sizeof(Var));
+    var->name = name;
+    var->offset = varMap->count * 8;
+
+    tableSet(varMap, name, *var);
+    Node *node = new_node(ND_VAR);
+    node->var_name = name;
+    return node;
+}
+
 Node *expr();
 Node *mul();
 Node *primary();
@@ -41,6 +53,8 @@ Node *add();
 Node *relational();
 Node *stmt();
 Node *unary();
+Node *equality();
+Node *assign();
 
 Node *program() {
     Node *first = stmt();
@@ -69,8 +83,21 @@ Node *stmt() {
     return node;
 }
 
-// expr (= equality) = relational ("==" relational | "!=" relational)*
 Node *expr() {
+    return assign();
+}
+
+Node *assign() {
+    Node *node = equality();
+
+    if (consume("=")) {
+        node = new_binary(ND_ASSIGN, node, assign());
+    }
+    return node;
+}
+
+// equality = relational ("==" relational | "!=" relational)*
+Node *equality() {
     Node *node = relational();
 
     for (;;) {
@@ -145,7 +172,7 @@ Node *unary() {
     return primary();
 }
 
-// primary = num | "(" expr ")"
+// primary = "(" expr ")" | ident | num
 Node *primary() {
     if (consume("(")) {
         Node *node = expr();
@@ -153,5 +180,17 @@ Node *primary() {
         return node;
     }
 
-    return new_num(expect_number());
+    if (token->kind == TK_NUM) {
+        Node *node = new_num(token->val);
+        token = token->next;
+        return node;
+    }
+
+    if (token->kind == TK_IDENT) {
+        Node *node = new_variable(token->str);
+        token = token->next;
+        return node;
+    }
+
+    error("unexpected primary");
 }
