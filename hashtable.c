@@ -22,11 +22,25 @@ static u_int32_t hash(const char *key) {
     return hash;
 }
 
+bool is_equal(char*a, char* b) {
+    int i = 0;
+    while (true) {
+        if (a[i] != b[i]) {
+            return false;
+        }
+        if (a[i] == '\0') {
+            break;
+        }
+        i += 1;
+    }
+    return true;
+}
+
 static Entry* findEntry(Entry* entries, int capacity, char* key) {
     u_int32_t index = hash(key) % capacity;
     for (;;) {
         Entry* entry = &entries[index];
-        if (strcmp(entry->key, key) == 0 || entry->key == NULL) {
+        if (entry->key == NULL || is_equal(entry->key, key)) {
             return entry;
         }
         index = (index + 1) % capacity;

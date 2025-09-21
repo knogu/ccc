@@ -93,7 +93,7 @@ int is_reserved(char *input) {
     char *reserved_words[] = {
             "return",
             "==", "!=", "<=", ">=",
-            ">", "<", "+", "-", "*", "/", "(", ")", ";"
+            ">", "<", "+", "-", "*", "/", "(", ")", ";", "="
     };
     int count = sizeof(reserved_words) / sizeof(reserved_words[0]);
     for (int i = 0; i < count; i++) {
